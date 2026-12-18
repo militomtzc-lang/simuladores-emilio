@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Simuladores Emilio</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Simuladores">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root { --fondo:#0b1220; --tarjeta:#111a2e; --borde:#1f2a44; --texto:#e2e8f0; --suave:#94a3b8; --ambar:#f59e0b; --cielo:#38bdf8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--fondo); color:var(--texto); font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+         min-height:100vh; padding:calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 28px); }
+  main { max-width:720px; margin:0 auto; }
+  header { display:flex; align-items:center; gap:14px; margin-bottom:26px; }
+  header img { width:52px; height:52px; border-radius:12px; }
+  h1 { font-size:1.55rem; letter-spacing:-.01em; }
+  header p { color:var(--suave); font-size:.92rem; }
+  ul { list-style:none; display:grid; gap:12px; }
+  a.sim { display:flex; align-items:center; gap:16px; padding:16px 18px; min-height:76px; border-radius:14px;
+          background:var(--tarjeta); border:1px solid var(--borde); color:inherit; text-decoration:none; }
+  a.sim:hover, a.sim:focus-visible { border-color:var(--cielo); outline:none; }
+  .emoji { font-size:1.8rem; width:44px; text-align:center; flex:none; }
+  .txt { flex:1; min-width:0; }
+  .txt b { display:block; font-size:1.05rem; }
+  .txt span { color:var(--suave); font-size:.88rem; }
+  .fecha { color:var(--ambar); font-size:.8rem; white-space:nowrap; }
+  footer { margin-top:28px; color:var(--suave); font-size:.8rem; }
+  #instalar { display:none; margin-top:20px; padding:10px 16px; border-radius:10px; border:1px solid var(--cielo);
+              background:transparent; color:var(--cielo); font-size:.95rem; cursor:pointer; min-height:44px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.svg" alt="">
+    <div>
+      <h1>Simuladores Emilio</h1>
+      <p>Simuladores personales · no es la app de juegos</p>
+    </div>
+  </header>
+  <ul id="lista">
+    <li><a class="sim" href="mlb/" data-log="mlb/mlb_log.json">
+      <span class="emoji">⚾</span><span class="txt"><b>MLB</b><span>Predicción y play-by-play, diario</span></span><span class="fecha"></span></a></li>
+    <li><a class="sim" href="mlb-replay/" data-log="mlb-replay/replay_state.json">
+      <span class="emoji">🔁</span><span class="txt"><b>MLB Replay</b><span>Temporada repetida día por día</span></span><span class="fecha"></span></a></li>
+    <li><a class="sim" href="nfl/">
+      <span class="emoji">🏈</span><span class="txt"><b>NFL</b><span>Predictive Hub, semanal</span></span><span class="fecha"></span></a></li>
+    <li><a class="sim" href="nhl/">
+      <span class="emoji">🏒</span><span class="txt"><b>NHL</b><span>Simulador estocástico, diario</span></span><span class="fecha"></span></a></li>
+  </ul>
+  <button id="instalar" type="button">Instalar como app</button>
+  <footer>Página sin indexar en buscadores. Los simuladores se actualizan con sus workflows de GitHub Actions.</footer>
+</main>
+<script>
+  /* Fecha de la última corrida, si el simulador la deja en un JSON */
+  document.querySelectorAll('a[data-log]').forEach(a => {
+    fetch(a.dataset.log, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
+      if (j && j.generated) a.querySelector('.fecha').textContent = 'act. ' + j.generated;
+    }).catch(() => {});
+  });
+  /* Botón de instalar (Chrome/Edge); en iPhone se instala con Compartir → Agregar a inicio */
+  let aviso = null;
+  const btn = document.getElementById('instalar');
+  window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); aviso = ev; btn.style.display = 'inline-block'; });
+  btn.addEventListener('click', () => { if (aviso) { aviso.prompt(); aviso = null; btn.style.display = 'none'; } });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {}); });
+  }
+</script>
+</body>
+</html>
